@@ -7,6 +7,9 @@ apply plugin: "com.facebook.react"
  * By default you don't need to apply any configuration, just uncomment the lines you need.
  */
 react {
+    /* Use Node 20 for bundling (Node 18 lacks Array.toReversed used by Metro) */
+    nodeExecutableAndArgs = ["/home/user/.nvm/versions/node/v20.20.0/bin/node"]
+
     /* Folders */
     //   The root of your project, i.e. where "package.json" lives. Default is '../..'
     // root = file("../../")

@@ -1,45 +1,62 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React from 'react';
+import {StatusBar, View} from 'react-native';
+import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {NavigationContainer, DefaultTheme} from '@react-navigation/native';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
+import {AppProvider, useAppContext} from './src/store/context';
+import BottomTabBar from './src/components/common/BottomTabBar';
+import TodayScreen from './src/screens/TodayScreen';
+import CalendarScreen from './src/screens/CalendarScreen';
+import StudyScreen from './src/screens/StudyScreen';
+import StatsScreen from './src/screens/StatsScreen';
+import OnboardingScreen from './src/screens/OnboardingScreen';
+import {Colors} from './src/theme/colors';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+const Tab = createBottomTabNavigator();
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+const NavTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: Colors.bg,
+    card: Colors.bg,
+    border: Colors.border,
+    text: Colors.textPrimary,
+  },
+};
 
 function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const {state, initialized} = useAppContext();
+
+  if (!initialized) {
+    return <View style={{flex: 1, backgroundColor: Colors.bg}} />;
+  }
+
+  if (!state.userName) {
+    return <OnboardingScreen />;
+  }
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <NavigationContainer theme={NavTheme}>
+      <Tab.Navigator
+        tabBar={props => <BottomTabBar {...props} />}
+        screenOptions={{headerShown: false}}>
+        <Tab.Screen name="Today" component={TodayScreen} />
+        <Tab.Screen name="Calendar" component={CalendarScreen} />
+        <Tab.Screen name="Study" component={StudyScreen} />
+        <Tab.Screen name="Stats" component={StatsScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
+export default function App() {
+  return (
+    <AppProvider>
+      <SafeAreaProvider>
+        <StatusBar barStyle="light-content" backgroundColor={Colors.bg} />
+        <AppContent />
+      </SafeAreaProvider>
+    </AppProvider>
+  );
+}
